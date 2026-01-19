@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Unspoken</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400&family=Playfair+Display:ital@0;1&display=swap');
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: #050505;
+    overflow: hidden;
+    color: #eaeaea;
+    font-family: 'Inter', sans-serif;
+}
+
+/* ===== AURORA BACKGROUND ===== */
+body::before {
+    content: "";
+    position: fixed;
+    inset: -50%;
+    background:
+        radial-gradient(circle at 20% 30%, rgba(120, 90, 255, 0.25), transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(255, 90, 180, 0.18), transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(90, 200, 255, 0.12), transparent 50%);
+    animation: auroraMove 40s linear infinite;
+    z-index: 0;
+}
+
+@keyframes auroraMove {
+    0% { transform: translate(0,0) rotate(0deg); }
+    50% { transform: translate(5%, -5%) rotate(180deg); }
+    100% { transform: translate(0,0) rotate(360deg); }
+}
+
+/* ===== FILM GRAIN ===== */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* ===== CANVAS PARTICLES ===== */
+canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+}
+
+/* ===== MAIN STAGE ===== */
+.stage {
+    position: relative;
+    z-index: 3;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+}
+
+/* Vignette */
+.stage::before {
+    content: "";
+    position: absolute;
+    inset: -10%;
+    background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.75) 75%);
+    z-index: -1;
+}
+
+/* ===== START SCREEN ===== */
+.start {
+    text-align: center;
+    max-width: 600px;
+    backdrop-filter: blur(25px);
+    background: rgba(255,255,255,0.04);
+    padding: 70px;
+    border-radius: 35px;
+    box-shadow: 0 60px 160px rgba(0,0,0,0.9);
+    transition: all 1.2s ease;
+}
+
+.start h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    font-size: 2.8em;
+    margin-bottom: 40px;
+}
+
+.start button {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 16px 55px;
+    color: #fff;
+    border-radius: 40px;
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: all 0.4s ease;
+}
+
+.start button:hover {
+    background: rgba(255,255,255,0.12);
+    transform: scale(1.06);
+}
+
+/* ===== LETTER ===== */
+.letter {
+    max-width: 900px;
+    backdrop-filter: blur(30px);
+    background: rgba(255,255,255,0.05);
+    padding: 80px;
+    border-radius: 40px;
+    box-shadow: 0 80px 200px rgba(0,0,0,1);
+    display: none;
+}
+
+.letter h2 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    margin-bottom: 35px;
+    font-size: 2em;
+}
+
+.line {
+    opacity: 0;
+    transform: translateY(25px);
+    font-size: 1.15em;
+    line-height: 1.9;
+    margin-bottom: 24px;
+    transition: all 1.4s ease;
+}
+
+.line.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.signature {
+    margin-top: 55px;
+    text-align: right;
+    font-style: italic;
+    opacity: 0.85;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="stage">
+    <div class="start" id="start">
+        <h1>There’s something I never said.</h1>
+        <button onclick="begin()">Read</button>
+    </div>
+
+    <div class="letter" id="letter">
+        <h2>Hi,</h2>
+
+        <div class="line">
+            I wanted to say something for a long time, but I never had the courage.
+            Every time I see you, I want to talk, but I get scared and the words don’t come out.
+        </div>
+
+        <div class="line">
+            I just wanted to say that I like you. I notice you all the time —
+            the way your hair falls over your forehead, the way you laugh at silly things.
+            I try not to stare, but I do. I pretend I’m busy, my eyes always find you.
+        </div>
+
+        <div class="line">
+            I was afraid of how you might feel, so I stayed quiet.
+            But keeping it inside became harder than telling the truth.
+            I’m not expecting anything, I just wanted to tell you the truth.
+        </div>
+
+        <div class="line">
+            You don’t know my name. You don’t know I exist.
+            I feel nervous whenever you’re near me, and I don’t know how to act.
+            That’s why I walk away from you.
+        </div>
+
+        <div class="signature line">
+            — Someone who wanted you to know
+        </div>
+    </div>
+</div>
+
+<script>
+/* ===== START REVEAL ===== */
+function begin() {
+    const start = document.getElementById("start");
+    const letter = document.getElementById("letter");
+
+    start.style.opacity = "0";
+    start.style.transform = "scale(0.9)";
+
+    setTimeout(() => {
+        start.style.display = "none";
+        letter.style.display = "block";
+        revealLines();
+    }, 1200);
+}
+
+function revealLines() {
+    const lines = document.querySelectorAll(".line");
+    lines.forEach((line, i) => {
+        setTimeout(() => {
+            line.classList.add("show");
+        }, i * 1700);
+    });
+}
+
+/* ===== PARTICLE BACKGROUND ===== */
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+let w, h;
+
+function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resize);
+resize();
+
+const particles = Array.from({ length: 140 }, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    r: Math.random() * 1.6 + 0.4,
+    v: Math.random() * 0.25 + 0.1
+}));
+
+function animate() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(255,255,255,0.6)";
+
+    particles.forEach(p => {
+        p.y -= p.v;
+        if (p.y < 0) p.y = h;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
